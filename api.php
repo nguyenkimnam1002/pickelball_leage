@@ -37,7 +37,7 @@ try {
             $status = $input['status'] ?? '';
             $date   = $input['date'] ?? getCurrentDate();
 
-            if (!in_array($status, ['attending', 'absent'])) {
+            if (!in_array($status, ['attending_17', 'attending_19', 'absent'])) {
                 throw new Exception('Trạng thái không hợp lệ');
             }
 
@@ -56,7 +56,8 @@ try {
             ");
             $stmt->execute([$date, $playerId, $status]);
 
-            $label = $status === 'attending' ? 'Ra sân' : 'Không ra sân';
+            $labels = ['attending_17'=>'Ra sân 17h', 'attending_19'=>'Ra sân 19h', 'absent'=>'Không ra sân'];
+            $label = $labels[$status] ?? $status;
             ob_clean();
             echo json_encode(['success' => "Đã đăng ký: $label"], JSON_UNESCAPED_UNICODE);
             break;
@@ -126,11 +127,11 @@ try {
             if (!isAdmin()) throw new Exception('Không có quyền thực hiện');
 
             $playerId = intval($input['player_id'] ?? 0);
-            $status   = $input['status'] ?? 'attending';
+            $status   = $input['status'] ?? 'attending_17';
             $date     = $input['date'] ?? getCurrentDate();
 
             if (!$playerId) throw new Exception('Thiếu player_id');
-            if (!in_array($status, ['attending', 'absent'])) throw new Exception('Trạng thái không hợp lệ');
+            if (!in_array($status, ['attending_17', 'attending_19', 'absent'])) throw new Exception('Trạng thái không hợp lệ');
 
             $stmt = $pdo->prepare("
                 INSERT INTO daily_registrations (registration_date, player_id, status, registered_at)

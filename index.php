@@ -138,7 +138,7 @@ if (isLoggedIn() && getCurrentPlayerId()) {
 
 <nav class="navbar navbar-expand-lg">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="index.php">🏸 CLB Pickleball</a>
+        <a class="navbar-brand fw-bold" href="index.php"><i class="fas fa-table-tennis-paddle-ball me-1"></i> CLB Pickleball</a>
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
             <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
         </button>
@@ -176,7 +176,7 @@ if (isLoggedIn() && getCurrentPlayerId()) {
 <!-- HERO -->
 <div class="hero">
     <div class="container">
-        <span class="hero-icon">🏸</span>
+        <span class="hero-icon"><i class="fas fa-table-tennis-paddle-ball"></i></span>
         <h1>Pickleball Vĩnh Yên Champion</h1>
         <p>Hệ thống quản lý CLB Pickelball bán chuyên</p>
         <p class="opacity-75 mt-2">📅 <?= date('l, d/m/Y') ?></p>
@@ -362,7 +362,7 @@ if (isLoggedIn() && getCurrentPlayerId()) {
     <!-- Login prompt nếu chưa đăng nhập -->
     <?php if (!isLoggedIn()): ?>
     <div class="login-prompt mt-4">
-        <div class="fs-2 mb-2">🏸</div>
+        <div class="fs-2 mb-2"><i class="fas fa-table-tennis-paddle-ball text-success"></i></div>
         <h5 class="fw-bold">Bạn là thành viên CLB?</h5>
         <p class="text-muted mb-3">Đăng nhập để đăng ký ra sân, xem lịch sử cá nhân và nhiều tính năng khác</p>
         <a href="login.php" class="btn btn-success px-4 fw-bold">

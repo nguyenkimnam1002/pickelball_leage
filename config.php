@@ -47,7 +47,7 @@ class DB {
 // ============================================================
 // CONSTANTS
 // ============================================================
-define('LOCK_TIME', '16:00:00');       // Tự động lock đăng ký lúc 16h
+define('LOCK_TIME', '19:00:00');       // Tự động lock đăng ký lúc 19h       // Tự động lock đăng ký lúc 16h
 define('MIN_PLAYERS', 4);
 define('POINTS_WIN', 3.0);
 define('POINTS_DRAW', 1.0);

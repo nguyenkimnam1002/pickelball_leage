@@ -21,7 +21,7 @@ $totalPages = max(1, ceil($totalDays / $perPage));
 $stmt = $pdo->prepare("
     SELECT 
         dr.registration_date as rdate,
-        SUM(CASE WHEN dr.status = 'attending' THEN 1 ELSE 0 END) as attending_count,
+        SUM(CASE WHEN dr.status IN ('attending_17','attending_19') THEN 1 ELSE 0 END) as attending_count,
         SUM(CASE WHEN dr.status = 'absent'    THEN 1 ELSE 0 END) as absent_count,
         COUNT(DISTINCT p.id) as registered_count,
         dm.status as match_status,
@@ -54,7 +54,9 @@ $stmt = $pdo->prepare("
 $stmt->execute([$selectedDate]);
 $dayPlayers = $stmt->fetchAll();
 
-$dayAttending = array_filter($dayPlayers, fn($p) => $p['reg_status'] === 'attending');
+$dayAttending = array_filter($dayPlayers, fn($p) => in_array($p['reg_status'], ['attending_17','attending_19']));
+$dayAtt17     = array_filter($dayPlayers, fn($p) => $p['reg_status'] === 'attending_17');
+$dayAtt19     = array_filter($dayPlayers, fn($p) => $p['reg_status'] === 'attending_19');
 $dayAbsent    = array_filter($dayPlayers, fn($p) => $p['reg_status'] === 'absent');
 $dayNoReg     = array_filter($dayPlayers, fn($p) => $p['reg_status'] === null);
 
@@ -243,9 +245,13 @@ $isSelectedLocked = $selectedMatch && ($selectedMatch['admin_locked'] ||
 
                 <!-- Thống kê tổng -->
                 <div class="d-flex gap-3 mb-4 flex-wrap">
+                    <div class="stat-box" style="background:#e3f2fd; color:#1565c0">
+                        <div class="num"><?= count($dayAtt17) ?></div>
+                        <div class="lbl">🕔 17h</div>
+                    </div>
                     <div class="stat-box" style="background:#e8f5e9; color:#2e7d32">
-                        <div class="num"><?= count($dayAttending) ?></div>
-                        <div class="lbl">✅ Ra sân</div>
+                        <div class="num"><?= count($dayAtt19) ?></div>
+                        <div class="lbl">🕖 19h</div>
                     </div>
                     <div class="stat-box" style="background:#fff3e0; color:#e65100">
                         <div class="num"><?= count($dayAbsent) ?></div>
@@ -261,23 +267,40 @@ $isSelectedLocked = $selectedMatch && ($selectedMatch['admin_locked'] ||
                     </div>
                 </div>
 
-                <!-- Danh sách RA SÂN -->
+                <!-- Ra sân 17h -->
+                <div class="section-hd" style="color:#1565c0">
+                    🕔 Ra sân 17:00
+                    <span class="badge-count bg-primary text-white"><?= count($dayAtt17) ?></span>
+                </div>
+                <div class="mb-3">
+                    <?php if (empty($dayAtt17)): ?>
+                        <p class="text-muted small ps-2">Chưa có ai đăng ký ca 17h</p>
+                    <?php else: ?>
+                        <?php $i = 1; foreach ($dayAtt17 as $p): ?>
+                        <div class="player-row attending" style="border-left-color:#1565c0">
+                            <span class="text-muted fw-bold" style="min-width:22px;font-size:.8rem"><?= $i++ ?></span>
+                            <span class="flex-grow-1 fw-semibold"><?= htmlspecialchars($p['name']) ?></span>
+                            <span class="text-muted" style="font-size:.78rem"><?= date('H:i', strtotime($p['registered_at'])) ?></span>
+                            <?php if ($p['is_special_player']): ?><span class="badge bg-warning text-dark" style="font-size:.68rem">⭐</span><?php endif; ?>
+                        </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+                <!-- Ra sân 19h -->
                 <div class="section-hd" style="color:#2e7d32">
-                    ✅ Ra sân
-                    <span class="badge-count bg-success text-white"><?= count($dayAttending) ?></span>
+                    🕖 Ra sân 19:00
+                    <span class="badge-count bg-success text-white"><?= count($dayAtt19) ?></span>
                 </div>
                 <div class="mb-4">
-                    <?php if (empty($dayAttending)): ?>
-                        <p class="text-muted small ps-2">Chưa có ai đăng ký ra sân</p>
+                    <?php if (empty($dayAtt19)): ?>
+                        <p class="text-muted small ps-2">Chưa có ai đăng ký ca 19h</p>
                     <?php else: ?>
-                        <?php $i = 1; foreach ($dayAttending as $p): ?>
+                        <?php $i = 1; foreach ($dayAtt19 as $p): ?>
                         <div class="player-row attending">
                             <span class="text-muted fw-bold" style="min-width:22px;font-size:.8rem"><?= $i++ ?></span>
                             <span class="flex-grow-1 fw-semibold"><?= htmlspecialchars($p['name']) ?></span>
                             <span class="text-muted" style="font-size:.78rem"><?= date('H:i', strtotime($p['registered_at'])) ?></span>
-                            <?php if ($p['is_special_player']): ?>
-                            <span class="badge bg-warning text-dark" style="font-size:.68rem">⭐</span>
-                            <?php endif; ?>
+                            <?php if ($p['is_special_player']): ?><span class="badge bg-warning text-dark" style="font-size:.68rem">⭐</span><?php endif; ?>
                         </div>
                         <?php endforeach; ?>
                     <?php endif; ?>

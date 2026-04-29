@@ -181,3 +181,7 @@ INSERT INTO users (player_id, username, password_hash, role) VALUES
 -- SELECT id, LOWER(REPLACE(name, ' ', '.')), '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'player'
 -- FROM players WHERE status_player = 1;
 -- (password hash trên = 'password' - admin cần đổi sau)
+ALTER TABLE daily_registrations 
+  MODIFY COLUMN status ENUM('attending_17','attending_19','absent') 
+  NOT NULL DEFAULT 'attending_17';
+UPDATE daily_registrations SET status='attending_17' WHERE status='attending';

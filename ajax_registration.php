@@ -70,7 +70,7 @@ try {
                 ->execute([$date, $pid]);
             echo json_encode(['success' => true, 'status' => null], JSON_UNESCAPED_UNICODE);
 
-        } elseif (in_array($status, ['attending', 'absent'])) {
+        } elseif (in_array($status, ['attending_17', 'attending_19', 'absent'])) {
             $pdo->prepare("
                 INSERT INTO daily_registrations (registration_date, player_id, status, registered_at)
                 VALUES (?, ?, ?, NOW())

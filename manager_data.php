@@ -252,7 +252,7 @@ $totalPlayers  = getTotalPlayers();
 $totalDays     = $pdo->query("SELECT COUNT(DISTINCT registration_date) FROM daily_registrations")->fetchColumn();
 $totalUsers    = $pdo->query("SELECT COUNT(*) FROM users WHERE is_active=1")->fetchColumn();
 
-$stmt = $pdo->prepare("SELECT COUNT(*) FROM daily_registrations WHERE registration_date=? AND status='attending'");
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM daily_registrations WHERE registration_date=? AND status IN ('attending_17','attending_19')");
 $stmt->execute([$currentDate]);
 $todayAttend = $stmt->fetchColumn();
 
@@ -265,7 +265,7 @@ $todayNoReg = $totalPlayers - $todayAttend - $todayAbsent;
 // 5 ngày gần đây
 $recentDays = $pdo->query("
     SELECT registration_date as d,
-           SUM(status='attending') as attend,
+           SUM(status IN ('attending_17','attending_19')) as attend,
            SUM(status='absent') as absent,
            COUNT(*) as total_reg
     FROM daily_registrations
@@ -279,7 +279,7 @@ $recentDays = $pdo->query("
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager Data - CLB Pickleball (Admin)</title>
+    <title>Test Data - CLB Pickleball (Admin)</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -333,7 +333,7 @@ $recentDays = $pdo->query("
                 <li class="nav-item"><a class="nav-link" href="match_result.php"><i class="fas fa-clipboard-list me-1"></i>Quản lý buổi</a></li>
                 <li class="nav-item"><a class="nav-link" href="players.php"><i class="fas fa-users me-1"></i>VĐV</a></li>
                 <?php if (isSuperAdmin()): ?>
-                <li class="nav-item"><a class="nav-link active" href="manager_data.php"><i class="fas fa-flask me-1"></i>Manager Data</a></li>
+                <li class="nav-item"><a class="nav-link active" href="manager_data.php"><i class="fas fa-flask me-1"></i>Test Data</a></li>
                 <?php endif; ?>
             </ul>
             <div class="d-flex align-items-center gap-2">
@@ -353,7 +353,7 @@ $recentDays = $pdo->query("
             <div class="d-flex align-items-center gap-2 mb-1">
                 <span class="admin-badge">🔐 Admin Only</span>
             </div>
-            <h2 class="fw-bold mb-0">🧪 Công cụ quản lý dữ liệu</h2>
+            <h2 class="fw-bold mb-0">🧪 Công cụ Test & Quản lý dữ liệu</h2>
             <div class="opacity-75 mt-1 small">Tạo dữ liệu mẫu, reset, kiểm tra hệ thống — chỉ Admin mới thấy trang này</div>
         </div>
     </div>
@@ -430,7 +430,7 @@ $recentDays = $pdo->query("
             <!-- DANGER ACTIONS -->
             <div class="action-section action-danger">
                 <div class="action-title">🔴 Xóa dữ liệu</div>
-                <div class="action-title">Các thao tác xóa không thể hoàn tác — hãy chắc chắn trước khi thực hiện</div>
+                <div class="action-desc">Các thao tác xóa không thể hoàn tác — hãy chắc chắn trước khi thực hiện</div>
 
                 <div class="d-flex gap-2 flex-wrap">
                     <form method="POST" class="d-inline" onsubmit="syncDate(this); return confirm('Xóa toàn bộ dữ liệu ngày đã chọn?')">

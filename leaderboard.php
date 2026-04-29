@@ -32,11 +32,10 @@ if ($period === 'month') {
     $stmt = $pdo->prepare("
         SELECT 
             p.id, p.name, p.main_position, p.is_special_player,
-            COUNT(CASE WHEN dr.status = 'attending' THEN 1 END) as attending_count,
+            COUNT(CASE WHEN dr.status IN ('attending_17','attending_19') THEN 1 END) as attending_count,
             COUNT(CASE WHEN dr.status = 'absent'    THEN 1 END) as absent_count,
             COUNT(CASE WHEN dr.status IS NULL AND dates.rdate IS NOT NULL THEN 1 END) as noreg_count
         FROM players p
-        -- Cross join với các ngày có tổ chức trong tháng
         CROSS JOIN (
             SELECT DISTINCT registration_date as rdate
             FROM daily_registrations
@@ -56,7 +55,7 @@ if ($period === 'month') {
     $stmt = $pdo->prepare("
         SELECT 
             p.id, p.name, p.main_position, p.is_special_player,
-            COUNT(CASE WHEN dr.status = 'attending' THEN 1 END) as attending_count,
+            COUNT(CASE WHEN dr.status IN ('attending_17','attending_19') THEN 1 END) as attending_count,
             COUNT(CASE WHEN dr.status = 'absent'    THEN 1 END) as absent_count,
             COUNT(CASE WHEN dr.status IS NULL AND dates.rdate IS NOT NULL THEN 1 END) as noreg_count
         FROM players p
@@ -279,7 +278,7 @@ $leaderboard = $stmt->fetchAll();
                         <td>
                             <div class="player-name"><?= htmlspecialchars($row['name']) ?></div>
                             <?php if ($row['is_special_player']): ?>
-                            <span class="badge bg-warning text-dark" style="font-size:.68rem">⭐ Admin</span>
+                            <span class="badge bg-warning text-dark" style="font-size:.68rem">⭐ Thành viên đặc biệt</span>
                             <?php endif; ?>
                             <?php if ($row['noreg_count'] > 0): ?>
                             <span class="badge bg-danger penalty-badge ms-1">⚠️ <?= $row['noreg_count'] ?>x không ĐK</span>
